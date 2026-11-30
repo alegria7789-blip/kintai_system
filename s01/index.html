@@ -1,1 +1,25 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>勤怠入力</title>
+</head>
+<body>
+  <!--
+    お店ごとの入口。GitHub では /s01/index.html のように、お店のフォルダに置く。
+    書き換えるのは下の2行(LIFF_ID と GAS_URL)だけ。画面の中身は /app/app.js(全店共通)。
+  -->
+  <script>
+    window.KINTAI_CONFIG = {
+      LIFF_ID: 'YOUR_LIFF_ID',
+      GAS_URL: 'https://script.google.com/macros/s/YOUR_DEPLOYMENT_ID/exec'
+    };
+  </script>
+
+  <!-- ここから下は全店共通(さわらない) -->
+  <script charset="utf-8" src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+  <script src="../app/app.js" onerror="document.body.insertAdjacentHTML('beforeend','<p style=&quot;padding:16px;color:#b00020&quot;>画面のファイル(app/app.js)を読み込めませんでした。時間をおいて開き直してください。</p>')"></script>
+</body>
+</html>
 
