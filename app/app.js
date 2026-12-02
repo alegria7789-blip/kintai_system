@@ -46,6 +46,7 @@
     .pay-title { font-size: 13px; color: #146c2e; font-weight: bold; }
     .pay-total { font-size: 26px; font-weight: bold; color: #222; margin: 4px 0; }
     .pay-sub { font-size: 13px; color: #444; }
+    .pay-prev { white-space: pre-line; font-size: 13px; color: #444; border-top: 1px solid #cfe9d6; margin-top: 10px; padding-top: 8px; line-height: 1.5; }
     .log-card { background: #f9f9f9; padding: 12px; border-radius: 8px; margin-bottom: 10px; font-size: 13px; border-left: 4px solid #06C755; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
     .log-date { font-weight: bold; color: #06C755; font-size: 14px; margin-bottom: 4px; }
     .log-actions { display: flex; gap: 8px; margin-top: 8px; }
@@ -164,6 +165,7 @@
           <div class="pay-title" id="payTitle">今月の見込み</div>
           <div class="pay-total" id="payTotal">—</div>
           <div class="pay-sub" id="paySub"></div>
+          <div class="pay-prev" id="payPrev" hidden></div>
           <p class="hint">税金などを引く前の概算です。入れ忘れがあると少なく出ます。最終的な金額は店長の計算で決まります。</p>
         </div>
         <button type="button" class="sub-btn" id="reloadLogsBtn">最新ログを更新</button>
@@ -598,6 +600,12 @@
     function yen(n) { return Math.round(Number(n) || 0).toLocaleString('ja-JP') + '円'; }
     function mdLabel(ymd) { return Number(ymd.substring(5, 7)) + '/' + Number(ymd.substring(8, 10)); }
 
+    function payDetail(d) {
+      const hours = Math.round((Number(d.hours) || 0) * 100) / 100;
+      return '出勤 ' + d.days + '日・' + hours + '時間'
+        + (d.transport > 0 ? '(交通費 ' + yen(d.transport) + ' を含む)' : '');
+    }
+
     async function fetchPay() {
       if (!payPreviewOn) return;
       try {
@@ -608,12 +616,18 @@
         }
         $('payTitle').textContent = data.month + '月分の見込み(' + mdLabel(data.start) + '〜' + mdLabel(data.end) + ')';
         $('payTotal').textContent = '約 ' + yen(data.total);
-        const hours = Math.round((Number(data.hours) || 0) * 100) / 100;
-        $('paySub').textContent = '出勤 ' + data.days + '日・' + hours + '時間'
-          + (data.transport > 0 ? '(交通費 ' + yen(data.transport) + ' を含む)' : '');
+        $('paySub').textContent = payDetail(data);
+        // 先月分(ひとつ前の締め期間)。古いGASには prev がないので出さない
+        const p = data.prev;
+        $('payPrev').hidden = !p;
+        if (p) {
+          $('payPrev').textContent = p.month + '月分(' + mdLabel(p.start) + '〜' + mdLabel(p.end) + '):約 ' + yen(p.total)
+            + '\n' + payDetail(p);
+        }
       } catch (err) {
         if (err instanceof AuthError) return;
         $('payTotal').textContent = '取得できませんでした';
+        $('payPrev').hidden = true;
         $('paySub').textContent = '';
       }
     }
