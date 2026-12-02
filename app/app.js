@@ -142,6 +142,11 @@
             <input type="number" id="transport_cost" value="0" min="0" step="1" inputmode="numeric">
           </div>
 
+          <div class="form-group checkbox-group" id="group_extra" hidden>
+            <input type="checkbox" id="extra_check">
+            <label for="extra_check" id="extra_label"></label>
+          </div>
+
           <div class="form-group">
             <label for="memo">備考欄</label>
             <textarea id="memo" maxlength="200" placeholder="遅刻理由や連絡事項など"></textarea>
@@ -371,6 +376,7 @@
     }
 
     let isAdmin = false;
+    let extraLabel = ''; // 「設定」S列の追加チェックの名前(例: 2人体制)。空なら出さない
 
     async function refreshStatus() {
       const data = await api('status');
@@ -385,6 +391,9 @@
       $('group_special1').hidden = !f.special1;
       $('group_special2').hidden = !f.special2;
       payPreviewOn = !!f.payPreview;
+      extraLabel = String(f.extraLabel || '');
+      $('extra_label').textContent = extraLabel;
+      $('group_extra').hidden = !extraLabel;
       $('payCard').hidden = !payPreviewOn;
 
       isAdmin = !!data.isAdmin;
@@ -462,6 +471,7 @@
       $('is_special_wage2').checked = !!log.special2;
       $('expense_amount').value = log.expense || 0;
       $('transport_cost').value = log.transport || 0;
+      $('extra_check').checked = !!log.extra;
       $('memo').value = log.memo || '';
     }
 
@@ -536,6 +546,7 @@
         is_special_wage2: !$('group_special2').hidden && $('is_special_wage2').checked,
         expense_amount: $('group_expense').hidden ? 0 : (Number($('expense_amount').value) || 0),
         transport_cost: $('group_transport').hidden ? 0 : (Number($('transport_cost').value) || 0),
+        extra_check: !$('group_extra').hidden && $('extra_check').checked,
         memo: $('memo').value || ''
       };
 
@@ -779,6 +790,7 @@
         if (log.breakMinutes) text += '・休憩 ' + log.breakMinutes + '分';
         if (log.overHours) text += '・残業 ' + log.overHours + 'h';
         text += ')';
+        if (log.extra && extraLabel) text += '・' + extraLabel;
         detail.textContent = text;
         if (log.memo) {
           detail.appendChild(document.createElement('br'));
